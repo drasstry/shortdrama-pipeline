@@ -2,183 +2,209 @@
 
 [中文](README.md) | English
 
-A lightweight backend-first pipeline for generating Chinese short dramas. Give it a theme, target duration, and episode count; it generates a Chinese script, character reference images, shot videos, and final composed episode videos.
+[![CI](https://github.com/drasstry/shortdrama-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/drasstry/shortdrama-pipeline/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Backend First](https://img.shields.io/badge/backend-first-green)
+![Chinese Short Drama](https://img.shields.io/badge/Chinese-short--drama-red)
 
-This is not a heavy production platform. It is designed as a practical backend workflow for creators, operators, and engineers who want to validate an AI short-drama production chain before building a full UI around it.
+**Shortdrama Pipeline** is a backend automation workflow for Chinese short-drama production. Give it a theme, and it can generate a Chinese script, main character reference images, shot-level videos, and final composed episode videos.
 
-## What It Does
+It is not trying to be a full production platform yet. It is a small, runnable, reviewable backend chain that can use real online models today and grow into a web UI, review dashboard, or internal production system later.
 
-- Generates Chinese short-drama scripts with Seed 2.0.
-- Keeps human review gates for scripts and character images.
-- Generates one reference image per main character with Seedream.
-- Preserves character consistency by passing approved reference image URLs into Seedance.
-- Generates shot-level videos with Seedance 2.0 and composes final episodes with ffmpeg.
-- Continues an existing project by reusing approved scripts and character references.
-- Runs locally in fake mode without an API key, so you can test the full state machine first.
+## At a Glance
+
+```mermaid
+flowchart LR
+  A["Topic input\nDuration / Episodes / Style"] --> B["Seed 2.0\nChinese script"]
+  B --> C{"Human script review"}
+  C -->|Approve| D["Seedream\nOne image per character"]
+  C -->|Reject| B
+  D --> E{"Human character review"}
+  E -->|Approve| F["Seedance 2.0\nShot videos"]
+  E -->|Reject| D
+  F --> G["ffmpeg\nOrdered composition"]
+  G --> H["Episode videos\nproject/latest"]
+```
+
+The core rule is simple: **approve the script before generating characters, approve the characters before generating videos.** This avoids spending expensive video credits on the wrong story or the wrong faces.
 
 ## Who It Is For
 
-- Developers exploring AI-powered short-drama pipelines.
-- Content teams testing Chinese drama ideas, hooks, and character setups.
+- Developers exploring AI-powered short-drama production chains.
+- Content teams testing Chinese short-drama topics, characters, hooks, and reversals.
 - Engineering teams integrating Seed, Seedream, and Seedance into a stable backend workflow.
 - Product teams that want a CLI/API-first prototype before building a web interface.
 
-## Workflow
+## What It Can Do Today
 
-```text
-enter topic, duration, episode count
-  -> generate Chinese script with Seed 2.0
-  -> run script quality checks
-  -> wait for script review
-  -> approve script
-  -> generate character images with Seedream
-  -> wait for character review
-  -> approve characters
-  -> generate shot videos with Seedance 2.0
-  -> compose final episode videos with ffmpeg
-  -> completed
-```
+- **Chinese script generation**: use Seed 2.0 to generate a title, character setup, episode outline, and shot list.
+- **Script quality checks**: write a warning-only report for shot duration, overloaded actions, overloaded dialogue, and related issues.
+- **Human review gates**: scripts and character images have explicit review states.
+- **Character image generation**: use Seedream to generate one image per main character.
+- **Video generation and composition**: use Seedance 2.0 for shot videos and ffmpeg for final episode composition.
+- **Project continuation**: continue an existing project by reusing approved scripts and approved character references.
+- **Fake mode**: run the full state machine, CLI, artifacts, and tests without an API key.
 
-The two review gates are intentional. Short-drama quality depends heavily on script structure and recognizable characters, so the pipeline waits for approval before moving to the next expensive stage.
+## 5-Minute Setup
 
-## Quick Start
+This is the beginner path from a clean machine to a running local workflow.
+
+### 1. Prepare Your Environment
+
+You need:
+
+- Git
+- Python 3.11 or newer
+- ffmpeg, required when composing real videos
+
+On macOS:
 
 ```bash
-python -m venv .venv
+brew install git python ffmpeg
+```
+
+If you already have Git, Python, and ffmpeg, you can skip this step.
+
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/drasstry/shortdrama-pipeline.git
+cd shortdrama-pipeline
+```
+
+### 3. Create a Python Virtual Environment
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
+```
+
+When your shell prompt starts with `(.venv)`, the virtual environment is active.
+
+### 4. Install the Project
+
+```bash
 pip install -e ".[dev]"
+```
+
+Confirm the CLI is available:
+
+```bash
 shortdrama --help
 ```
 
-You can run the workflow without an Ark API key. In that case, the project automatically uses fake providers:
-
-```bash
-shortdrama create
-shortdrama review <job_id>
-shortdrama approve-script <job_id>
-shortdrama approve-characters <job_id>
-shortdrama project-latest <project_id>
-```
-
-Fake mode creates placeholder scripts, images, videos, and artifacts, which makes it useful for development and testing.
-
-## Online Model Setup
-
-Copy the environment template:
-
-```bash
-cp .env.example .env
-```
-
-Fill in your Volcengine Ark settings:
-
-```env
-ARK_API_KEY=your-ark-api-key
-SHORTDRAMA_PROVIDER_MODE=ark
-```
-
-Run a low-cost smoke test:
-
-```bash
-shortdrama smoke-ark
-```
-
-## Common CLI Commands
-
-Create a job:
-
-```bash
-shortdrama create
-```
-
-Inspect projects and jobs:
-
-```bash
-shortdrama projects
-shortdrama jobs
-shortdrama status <job_id>
-shortdrama project-dashboard <project_id>
-shortdrama project-latest <project_id>
-```
-
-Review and approve:
-
-```bash
-shortdrama review <job_id>
-shortdrama approve-script <job_id>
-shortdrama reject-script <job_id> --reason "The twist is not strong enough"
-shortdrama regenerate-script <job_id> --notes "Make the female lead more decisive"
-
-shortdrama approve-characters <job_id>
-shortdrama reject-characters <job_id> --reason "Character identity is not clear enough"
-shortdrama regenerate-character <job_id> <character_id>
-```
-
-Continue a project and handle failures:
-
-```bash
-shortdrama continue-project <project_id> --notes "Reuse approved project setup"
-shortdrama retry-failed <job_id>
-shortdrama cleanup-failed <job_id>
-shortdrama failed-summary <job_id>
-```
-
-Prefer a guided menu?
+### 5. Open the Interactive Menu
 
 ```bash
 shortdrama shell
 ```
 
-## Review Gates
+Then follow the menu:
 
-The pipeline has two required review states:
+1. Choose `Create new project/job`
+2. Enter a topic, duration, and episode count
+3. Review the generated script
+4. Approve the script
+5. Review the character images
+6. Approve the characters
+7. Wait for video generation and composition
 
-- `script_review_pending`: the generated script is waiting for approval. Character generation starts only after script approval.
-- `character_review_pending`: generated character images are waiting for approval. Video generation starts only after character approval.
+For your first run, you can skip API configuration and use fake mode. Fake mode does not call online models or consume credits.
 
-Only approved scripts and approved characters are copied into `project/latest`, so `continue-project` never reuses unreviewed creative assets.
+## Run Real Online Models
 
-## Script Quality Checks
+To use real Volcengine Ark models, copy the environment template:
 
-After script generation, the pipeline writes a lightweight quality report:
-
-```text
-harness/script_quality_report.json
+```bash
+cp .env.example .env
 ```
 
-The quality harness only scores and warns. It does not rewrite, reject, or block the script. It currently checks:
-
-- whether each shot is shorter than `4s` or longer than `10s`
-- whether a shot is overloaded with too many actions, characters, or camera moves
-- whether a shot contains more than one key dialogue line
-- whether the declared episode duration differs too much from the sum of shot durations
-
-`shortdrama review <job_id>` and `shortdrama project-dashboard <project_id>` show a concise script quality summary.
-
-## Video Generation and Concurrency
-
-Seedance jobs may spend time in queue, so the video stage supports bounded concurrency within one episode:
-
-- default concurrency: `2`
-- maximum concurrency: `5`
-- episodes are still processed serially
-- final composition always sorts by `shot_order`, not by completion time
-
-Example configuration:
+Edit `.env`:
 
 ```env
-SHORTDRAMA_SEEDANCE_CONCURRENCY=4
-SHORTDRAMA_SEEDANCE_POLL_INTERVAL_SECONDS=15
-SHORTDRAMA_SEEDANCE_MAX_WAIT_SECONDS=1800
+ARK_API_KEY=your-ark-api-key
+SHORTDRAMA_PROVIDER_MODE=ark
+SHORTDRAMA_OUTPUT_DIR=outputs
+SHORTDRAMA_DB_PATH=outputs/shortdrama.sqlite3
+ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
 ```
 
-## Artifact Layout
+Run a low-cost smoke test first:
+
+```bash
+shortdrama smoke-ark
+```
+
+If it passes, start the real workflow:
+
+```bash
+shortdrama shell
+```
+
+## Common Commands
+
+If you prefer direct commands instead of the menu:
+
+```bash
+# Create a job
+shortdrama create
+
+# Inspect projects and jobs
+shortdrama projects
+shortdrama jobs
+shortdrama status <job_id>
+shortdrama project-dashboard <project_id>
+shortdrama project-latest <project_id>
+
+# Review scripts
+shortdrama review <job_id>
+shortdrama approve-script <job_id>
+shortdrama reject-script <job_id> --reason "The reversal is not strong enough"
+shortdrama regenerate-script <job_id> --notes "Make the female lead stronger and the first three seconds sharper"
+
+# Review characters
+shortdrama approve-characters <job_id>
+shortdrama reject-characters <job_id> --reason "Character identity is not clear enough"
+shortdrama regenerate-character <job_id> <character_id>
+
+# Continue an existing project
+shortdrama continue-project <project_id> --notes "Reuse approved script and characters"
+
+# Handle failed jobs
+shortdrama failed-summary <job_id>
+shortdrama retry-failed <job_id>
+shortdrama cleanup-failed <job_id>
+```
+
+## Project States
+
+Use `shortdrama project-dashboard <project_id>` to see where a project is in the pipeline.
+
+Common stages:
+
+- script generating
+- script review pending
+- script approved
+- character generating
+- character review pending
+- character approved
+- video generating
+- completed
+
+Only approved scripts and approved characters are copied into `project/latest`. `continue-project` only reuses those confirmed assets.
+
+## Where Outputs Go
+
+The default output directory is `outputs/`:
 
 ```text
 outputs/
   projects/
     <project_id>/
       latest/
+        script/
+        characters/
+        videos/
       runs/
         <job_id>/
           input.json
@@ -191,11 +217,11 @@ outputs/
           logs/
 ```
 
-`outputs/` is ignored by git because it may contain model outputs, logs, SQLite state, and large video files.
+`outputs/` is ignored by git because it may contain model outputs, logs, SQLite databases, and video files.
 
 ## API Mode
 
-Start the FastAPI service:
+The project also exposes a FastAPI service for future frontends or external workflow systems.
 
 ```bash
 shortdrama-api
@@ -209,7 +235,26 @@ curl -X POST http://127.0.0.1:8000/jobs \
   -d '{"topic":"替嫁新娘逆袭","duration_seconds":60,"episode_count":1}'
 ```
 
-The API is intended for future web frontends, operation dashboards, and external workflow schedulers.
+## Configuration
+
+Common environment variables:
+
+```env
+ARK_API_KEY=your-ark-api-key
+SHORTDRAMA_PROVIDER_MODE=auto
+SHORTDRAMA_OUTPUT_DIR=outputs
+SHORTDRAMA_DB_PATH=outputs/shortdrama.sqlite3
+ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+SHORTDRAMA_SEEDANCE_CONCURRENCY=2
+SHORTDRAMA_SEEDANCE_POLL_INTERVAL_SECONDS=15
+SHORTDRAMA_SEEDANCE_MAX_WAIT_SECONDS=1800
+```
+
+`SHORTDRAMA_PROVIDER_MODE` supports:
+
+- `auto`: use Ark when `ARK_API_KEY` exists, otherwise use fake providers.
+- `ark`: force online Ark providers and fail if the key is missing.
+- `fake`: force local fake providers.
 
 ## Development
 
@@ -219,13 +264,13 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 python -m compileall src/shortdrama_pipeline
 ```
 
-Tests use fake providers by default. They do not call online models or consume credits.
+Tests use fake providers by default. They do not call online models.
 
 ## Security
 
-Do not commit real API keys. Keep credentials in your local `.env`; only `.env.example` belongs in the repository.
+Do not commit real API keys. Keep real credentials in your local `.env`; only `.env.example` belongs in the repository.
 
-If a real key is ever pasted into chat, logs, commits, or issues, rotate it in the Volcengine Ark console before continuing.
+If a real key appears in chat, screenshots, logs, commits, issues, or pull requests, rotate it in the Volcengine Ark console.
 
 See [SECURITY.md](SECURITY.md) for details.
 
@@ -245,4 +290,4 @@ This project focuses on backend automation. It is not a complete SaaS platform y
 - billing or quota management
 - a video timeline editor
 
-Those pieces can be added once the backend workflow is stable.
+Those pieces can be added once the backend state machine is stable.
