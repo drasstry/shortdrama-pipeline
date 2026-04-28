@@ -231,8 +231,9 @@ python -m compileall src/shortdrama_pipeline
 
 ## 文档
 
-- [架构说明](docs/ARCHITECTURE.md)
-- [GitHub 上传指南](docs/GITHUB_UPLOAD.md)
+- 架构说明：[中文](docs/ARCHITECTURE.md) / [English](docs/ARCHITECTURE.en.md)
+- GitHub 发布指南：[中文](docs/GITHUB_UPLOAD.md) / [English](docs/GITHUB_UPLOAD.en.md)
+- 安全说明：[SECURITY.md](SECURITY.md)
 
 ## 当前边界
 
@@ -245,4 +246,3 @@ python -m compileall src/shortdrama_pipeline
 - 视频时间线编辑器
 
 这些能力可以在后端状态机更稳定之后继续扩展。
-

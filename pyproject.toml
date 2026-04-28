@@ -1,7 +1,7 @@
 [project]
 name = "shortdrama-pipeline"
 version = "0.1.0"
-description = "中文短剧生产流水线"
+description = "Backend-first Chinese short-drama generation pipeline"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115.0",

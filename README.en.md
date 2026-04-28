@@ -231,8 +231,9 @@ See [SECURITY.md](SECURITY.md) for details.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [GitHub upload guide](docs/GITHUB_UPLOAD.md)
+- Architecture: [中文](docs/ARCHITECTURE.md) / [English](docs/ARCHITECTURE.en.md)
+- GitHub upload guide: [中文](docs/GITHUB_UPLOAD.md) / [English](docs/GITHUB_UPLOAD.en.md)
+- Security policy: [SECURITY.md](SECURITY.md)
 
 ## Current Boundaries
 
@@ -245,4 +246,3 @@ This project focuses on backend automation. It is not a complete SaaS platform y
 - a video timeline editor
 
 Those pieces can be added once the backend workflow is stable.
-
