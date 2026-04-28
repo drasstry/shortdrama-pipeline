@@ -75,11 +75,13 @@ cd shortdrama-pipeline
 ### 3. Create a Python Virtual Environment
 
 ```bash
-python3 -m venv .venv
+PYTHON_BIN=$(command -v python3.13 || command -v python3.12 || command -v python3.11 || command -v python3)
+$PYTHON_BIN -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11 or newer is required"'
+$PYTHON_BIN -m venv .venv
 source .venv/bin/activate
 ```
 
-When your shell prompt starts with `(.venv)`, the virtual environment is active.
+When your shell prompt starts with `(.venv)`, the virtual environment is active. If the version check fails on macOS, run `brew install python` and then repeat the commands above.
 
 ### 4. Install the Project
 

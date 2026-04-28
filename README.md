@@ -75,11 +75,13 @@ cd shortdrama-pipeline
 ### 3. 创建 Python 虚拟环境
 
 ```bash
-python3 -m venv .venv
+PYTHON_BIN=$(command -v python3.13 || command -v python3.12 || command -v python3.11 || command -v python3)
+$PYTHON_BIN -c 'import sys; assert sys.version_info >= (3, 11), "需要 Python 3.11 或更高版本"'
+$PYTHON_BIN -m venv .venv
 source .venv/bin/activate
 ```
 
-看到终端前面出现 `(.venv)`，说明虚拟环境已经启用。
+看到终端前面出现 `(.venv)`，说明虚拟环境已经启用。如果这里提示 Python 版本不够，macOS 用户可以先运行 `brew install python`，再重新执行上面的命令。
 
 ### 4. 安装项目
 
