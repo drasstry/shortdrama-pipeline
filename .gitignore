@@ -1,0 +1,39 @@
+# Secrets and local environment
+.env
+.env.local
+.env.*.local
+.venv/
+
+# Python cache and tooling
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Runtime artifacts
+outputs/
+outputs_*/
+*.sqlite3
+*.log
+
+# Generated media
+*.mp4
+*.mov
+*.wav
+*.mp3
+
+# macOS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
